@@ -6,6 +6,7 @@ import { Loader2, Orbit, Pause, Play } from "lucide-react"
 
 import { NostalgiaPlayer } from "@/components/bus/nostalgia-player"
 import { useTapeDeck } from "@/components/bus/use-tape-deck"
+import { InstallPrompt } from "@/components/pwa/install-prompt"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -77,6 +78,9 @@ export function RideExperience() {
               cassette on repeat the whole way up.
             </p>
           </div>
+
+          {/* offer to keep it on the home screen, where it belongs */}
+          <InstallPrompt />
 
           {/* controls */}
           <div className="absolute right-4 bottom-4 left-4 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6 sm:left-auto">

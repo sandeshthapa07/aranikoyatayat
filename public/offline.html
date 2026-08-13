@@ -1,0 +1,78 @@
+<!doctype html>
+<!--
+  The offline fallback, deliberately a plain file rather than a route.
+
+  A Next page would need its build-hashed chunks, and the one page you
+  are guaranteed never to have loaded before is the one you only see
+  when the network is gone — so it would hydrate into an error instead
+  of a fallback. This has nothing to load.
+-->
+<html lang="ne">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#14898d" />
+    <title>अफलाइन · Araniko Yatayat</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding: 1.5rem;
+        text-align: center;
+        background: #f6e7cd;
+        color: #451a03;
+        font-family:
+          "Nirmala UI", "Noto Sans Devanagari", system-ui, sans-serif;
+      }
+      .eyebrow {
+        margin: 0;
+        font-size: 11px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        opacity: 0.6;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.9rem;
+      }
+      p {
+        margin: 0;
+        max-width: 24rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        opacity: 0.72;
+      }
+      a {
+        margin-top: 0.5rem;
+        padding: 0.55rem 1rem;
+        border: 1px solid rgba(120, 53, 15, 0.25);
+        border-radius: 0.75rem;
+        background: rgba(69, 26, 3, 0.05);
+        color: inherit;
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      a:hover {
+        background: rgba(69, 26, 3, 0.1);
+      }
+    </style>
+  </head>
+  <body>
+    <p class="eyebrow">सञ्जाल छैन · no network</p>
+    <h1>बस यहीँ छ</h1>
+    <p>
+      This page needed the network, but the ride doesn’t — the whole scene is
+      built in the browser, so it runs with nothing behind it.
+    </p>
+    <a href="/">सवार हुनु · get on the bus →</a>
+  </body>
+</html>

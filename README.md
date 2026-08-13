@@ -10,8 +10,8 @@ pnpm dev
 
 ## Routes
 
-| Route     | What it is                                                        |
-| --------- | ----------------------------------------------------------------- |
+| Route     | What it is                                                         |
+| --------- | ------------------------------------------------------------------ |
 | `/`       | The live scene: orbit the bus, stop/start the drive, play the song |
 | `/stills` | Rendered views of the bus, from `public/renders`                   |
 
@@ -31,6 +31,32 @@ Query params on `/`:
 The stills in `public/renders` were captured from those URLs at 2400×1500.
 The scene sets `window.__busReady = true` after 40 drawn frames, which is the
 signal to wait on if you re-shoot them with a headless browser.
+
+## Installing it
+
+The ride is a PWA, which suits it: the scene needs nothing from the network
+once it has loaded, so an installed copy works in a tunnel, on a bus, in
+flight mode.
+
+| Piece                               | What it does                                                   |
+| ----------------------------------- | -------------------------------------------------------------- |
+| `app/manifest.ts`                   | Name, colours, icons, and the long-press shortcuts             |
+| `public/sw.js`                      | Precaches the shell, caches assets, falls back when offline    |
+| `public/offline.html`               | The fallback — a plain file, so it needs no build chunks       |
+| `components/pwa/service-worker.tsx` | Registers the worker after load (production only)              |
+| `components/pwa/install-prompt.tsx` | The install button, and the Share-sheet hint iOS needs instead |
+
+Icons in `public/icons` are rasterised from `app/icon.svg`. The maskable one
+sits at 64% inside a full-bleed field so launchers can crop it to any shape.
+
+Bump `VERSION` in `public/sw.js` to retire every cached copy. The worker is
+skipped in development, where it would serve yesterday's build back over
+whatever you just changed.
+
+**Home-screen widgets:** there is no web API for one on Android or iOS — a
+real widget is native code (App Widgets / WidgetKit) and would need this
+wrapped in a native shell. The manifest `shortcuts` are the closest the
+platform goes: long-press the installed icon for Ride, Aboard and Stills.
 
 ## The song
 
