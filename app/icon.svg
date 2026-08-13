@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Araniko Yatayat">
+  <!-- The bus head-on, in its own livery: route board, split windscreen,
+       the painted cream band and a pair of headlights. -->
+  <rect width="32" height="32" rx="7" fill="#14898d" />
+  <rect x="7.5" y="3.2" width="17" height="3.2" rx="1.2" fill="#e9a022" />
+  <rect x="4.5" y="8" width="23" height="9.5" rx="2.2" fill="#0d323d" />
+  <rect x="15.4" y="8" width="1.2" height="9.5" fill="#14898d" />
+  <rect x="3.5" y="19" width="25" height="3.4" rx="1" fill="#f5ebd2" />
+  <rect x="3.5" y="23.1" width="25" height="1.4" fill="#c5322b" />
+  <circle cx="9" cy="27.4" r="2.3" fill="#f7f2e2" />
+  <circle cx="23" cy="27.4" r="2.3" fill="#f7f2e2" />
+</svg>
