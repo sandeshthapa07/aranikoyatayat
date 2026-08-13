@@ -1,21 +1,39 @@
-# Next.js template
+# अरनिको यातायात · Araniko Yatayat
 
-This is a Next.js template with shadcn/ui.
-
-## Adding components
-
-To add components to your app, run the following command:
+A 3D Nepali long-route bus on the Kathmandu–Banepa road, with the song that
+made those rides. Built on Next.js + shadcn/ui, with the scene in
+react-three-fiber.
 
 ```bash
-npx shadcn@latest add button
+pnpm dev
 ```
 
-This will place the ui components in the `components` directory.
+## Routes
 
-## Using components
+| Route     | What it is                                                        |
+| --------- | ----------------------------------------------------------------- |
+| `/`       | The live scene: orbit the bus, stop/start the drive, play the song |
+| `/stills` | Rendered views of the bus, from `public/renders`                   |
 
-To use the components in your app, import them as follows:
+## The scene
 
-```tsx
-import { Button } from "@/components/ui/button";
-```
+`components/bus/bus-scene.tsx` builds everything from primitives — no models,
+no textures, no external assets, so it loads instantly and works offline. The
+Devanagari lettering on the bus (name, route board, number plate, and the
+`फेरि भेटौंला` on the rear panel) is drawn to a `<canvas>` at runtime and used
+as a texture, so it needs no font files either.
+
+Query params on `/`:
+
+- `?cam=hero|side|front|rear|high` — start from a fixed camera angle
+- `?bare=1` — hide the overlay UI, for clean captures
+
+The stills in `public/renders` were captured from those URLs at 2400×1500.
+The scene sets `window.__busReady = true` after 40 drawn frames, which is the
+signal to wait on if you re-shoot them with a headless browser.
+
+## The song
+
+`components/bus/nostalgia-player.tsx` embeds the playlist. Browsers only allow
+audio to start from a real click, so the iframe is mounted on press rather than
+on load.
