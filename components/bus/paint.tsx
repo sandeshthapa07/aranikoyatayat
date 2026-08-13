@@ -29,12 +29,81 @@ export const PAINT = {
   vinylDark: "#5b1722",
   panel: "#e8dcc0",
   mat: "#26242a",
-  /* fields */
-  water: "#a9c3b6",
-  paddy: "#79a13c",
-  paddyDeep: "#5f8a33",
+  /* fields — flooded plots under a midday sky, so the water carries more
+     of the blue above it than the mud below it */
+  water: "#9fbfc6",
+  paddy: "#7fc247",
+  paddyDeep: "#63a63c",
+  paddyYoung: "#a2d35d",
+  mud: "#6d5b41",
   straw: "#c9a45c",
+  /* the village at the edge of the plots */
+  tile: "#a8503a",
+  tileDark: "#8c3f2d",
+  whitewash: "#e4dac4",
+  frond: "#2f7038",
 } as const
+
+/* ------------------------------------------------------------------ *
+ * What people out in the paddy are wearing: a white daura and a dhaka
+ * topi over a blue lungi on the men, a sari with the pallu pulled over
+ * the head on the women, and a bamboo doko on whoever is walking back.
+ * ------------------------------------------------------------------ */
+
+export const FOLK = {
+  skin: "#b07c50",
+  skinDark: "#96653c",
+  kurta: "#eae3d3",
+  kurtaShade: "#d7cdb8",
+  vest: "#2a2a30", // the black waistcoat over the shirt
+  topi: "#d9a9b4",
+  topiTrim: "#f2e8e6",
+  lungi: "#4a86bb",
+  dhoti: "#ded6c3",
+  sariPink: "#d24a86",
+  sariRose: "#c2385e",
+  sariOrange: "#d97b2f",
+  blouseGreen: "#2e7d4e",
+  scarfPink: "#e0577f",
+  scarfBlue: "#3f74a8",
+  seedling: "#57bb3c",
+  doko: "#b58343",
+  namlo: "#8a6a3c",
+} as const
+
+/** The four ways you see someone dressed out there. */
+export const DRESS = [
+  {
+    top: FOLK.kurta,
+    vest: FOLK.vest,
+    lower: FOLK.lungi,
+    head: FOLK.topi,
+    topi: true,
+  },
+  {
+    top: FOLK.blouseGreen,
+    vest: null,
+    lower: FOLK.sariPink,
+    head: FOLK.scarfPink,
+    topi: false,
+  },
+  {
+    top: FOLK.kurta,
+    vest: null,
+    lower: FOLK.dhoti,
+    head: FOLK.topi,
+    topi: true,
+  },
+  {
+    top: FOLK.sariRose,
+    vest: null,
+    lower: FOLK.sariOrange,
+    head: FOLK.scarfBlue,
+    topi: false,
+  },
+] as const
+
+export type Dress = (typeof DRESS)[number]
 
 /** Deterministic pseudo-random so the layout never changes between reloads. */
 export function rand(seed: number) {

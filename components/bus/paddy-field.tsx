@@ -3,7 +3,8 @@
 import { useLayoutEffect, useRef } from "react"
 import * as THREE from "three"
 
-import { PAINT, rand } from "@/components/bus/paint"
+import { Doko, PlantingLine, Villager } from "@/components/bus/folk"
+import { DRESS, PAINT, rand } from "@/components/bus/paint"
 import { ScrollRow } from "@/components/bus/scroll-row"
 
 /* ------------------------------------------------------------------ *
@@ -42,7 +43,7 @@ function Water({
         color={tint}
         roughness={0.07}
         metalness={0.25}
-        envMapIntensity={1.4}
+        envMapIntensity={1.0}
       />
     </mesh>
   )
@@ -123,44 +124,6 @@ function Bund({ length, z }: { length: number; z: number }) {
 /* ------------------------------------------------------------------ *
  * What's out in the fields
  * ------------------------------------------------------------------ */
-
-/** Bent double, planting — which is how you mostly see people out there. */
-function Planter({ shirt, flip = 1 }: { shirt: string; flip?: number }) {
-  return (
-    <group rotation={[0, flip > 0 ? 0 : Math.PI, 0]}>
-      {/* legs, sunk in the water */}
-      {[0.09, -0.09].map((z) => (
-        <mesh key={z} position={[0, 0.24, z]}>
-          <cylinderGeometry args={[0.055, 0.05, 0.5, 6]} />
-          <meshStandardMaterial color="#6d5138" roughness={0.9} />
-        </mesh>
-      ))}
-      {/* folded at the waist */}
-      <mesh position={[0.12, 0.56, 0]} rotation={[0, 0, 1.15]}>
-        <capsuleGeometry args={[0.13, 0.34, 4, 10]} />
-        <meshStandardMaterial color={shirt} roughness={0.9} />
-      </mesh>
-      <mesh position={[0.34, 0.4, 0]}>
-        <sphereGeometry args={[0.1, 12, 10]} />
-        <meshStandardMaterial color="#7d5a3c" roughness={0.8} />
-      </mesh>
-      {/* the shawl over the head against the sun */}
-      <mesh position={[0.33, 0.45, 0]} rotation={[0, 0, -0.3]}>
-        <sphereGeometry args={[0.12, 12, 8, 0, Math.PI * 2, 0, Math.PI / 1.7]} />
-        <meshStandardMaterial
-          color="#e0524f"
-          roughness={0.95}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      {/* arms into the mud */}
-      <mesh position={[0.3, 0.2, 0.08]} rotation={[0, 0, 0.5]}>
-        <capsuleGeometry args={[0.035, 0.26, 3, 6]} />
-        <meshStandardMaterial color="#7d5a3c" roughness={0.9} />
-      </mesh>
-    </group>
-  )
-}
 
 function Egret({ scale = 1 }: { scale?: number }) {
   return (
@@ -296,6 +259,129 @@ function BananaClump({ scale = 1 }: { scale?: number }) {
   )
 }
 
+/** Coconut palms, which is what stands over every village down here. */
+export function CoconutPalm({
+  scale = 1,
+  seed = 0,
+}: {
+  scale?: number
+  seed?: number
+}) {
+  const lean = (rand(seed * 3.7) - 0.5) * 0.3
+  const h = 7.2
+  return (
+    <group scale={scale} rotation={[0, rand(seed) * 6.28, 0]}>
+      {/* nothing about a coconut palm is upright — the whole tree leans */}
+      <group rotation={[0, 0, lean]}>
+        <mesh position={[0, h / 2, 0]} castShadow>
+          <cylinderGeometry args={[0.15, 0.28, h, 8]} />
+          <meshStandardMaterial color="#93805f" roughness={1} flatShading />
+        </mesh>
+        {/* the scars left where old fronds dropped off */}
+        {Array.from({ length: 6 }, (_, i) => (
+          <mesh key={i} position={[0, 1.2 + i * 0.95, 0]}>
+            <cylinderGeometry args={[0.17, 0.19, 0.09, 8]} />
+            <meshStandardMaterial color="#7d6a4c" roughness={1} flatShading />
+          </mesh>
+        ))}
+
+        <group position={[0, h, 0]}>
+          {/* the boot the fronds all come out of */}
+          <mesh castShadow>
+            <sphereGeometry args={[0.32, 8, 6]} />
+            <meshStandardMaterial color="#7c7a49" roughness={1} flatShading />
+          </mesh>
+          {/* the crown: fronds out and then down under their own weight.
+              Each one a flattened cone — a blade you can still read when
+              you're under the tree looking up at it edge-on. */}
+          {Array.from({ length: 13 }, (_, i) => {
+            const a = (i / 13) * Math.PI * 2 + rand(seed + i) * 0.3
+            const droop = 0.62 + rand(seed + i * 2.3) * 0.75
+            const len = 3.2 + rand(seed + i * 5.1) * 1.3
+            const roll = (rand(seed + i * 7.9) - 0.5) * 0.7
+            return (
+              <group key={i} rotation={[0, a, 0]}>
+                <group rotation={[roll, 0, -droop]}>
+                  <mesh
+                    position={[len / 2, 0, 0]}
+                    rotation={[0, 0, -Math.PI / 2]}
+                    scale={[1, 1, 0.34]}
+                    castShadow
+                  >
+                    <coneGeometry args={[0.46, len, 4]} />
+                    <meshStandardMaterial
+                      color={i % 2 ? PAINT.frond : "#3d8a3f"}
+                      roughness={0.9}
+                      flatShading
+                    />
+                  </mesh>
+                </group>
+              </group>
+            )
+          })}
+          {/* the nuts, bunched in under the crown */}
+          {[
+            [0.28, -0.3, 0.1],
+            [0.14, -0.4, -0.22],
+            [-0.24, -0.32, 0.14],
+          ].map(([x, y, z]) => (
+            <mesh key={`${x}-${z}`} position={[x, y, z]}>
+              <sphereGeometry args={[0.16, 8, 6]} />
+              <meshStandardMaterial color="#7d8442" roughness={0.95} />
+            </mesh>
+          ))}
+        </group>
+      </group>
+    </group>
+  )
+}
+
+/** A village house — whitewashed mud, terracotta pantiles, a low porch. */
+function VillageHouse({
+  scale = 1,
+  seed = 0,
+}: {
+  scale?: number
+  seed?: number
+}) {
+  const r = rand(seed * 2.9)
+  return (
+    <group scale={scale} rotation={[0, (r - 0.5) * 0.8, 0]}>
+      <mesh position={[0, 1.35, 0]} castShadow receiveShadow>
+        <boxGeometry args={[5.4, 2.7, 4.2]} />
+        <meshStandardMaterial color={PAINT.whitewash} roughness={1} />
+      </mesh>
+      {/* the red mud skirting every house is finished with */}
+      <mesh position={[0, 0.4, 0]}>
+        <boxGeometry args={[5.44, 0.8, 4.24]} />
+        <meshStandardMaterial color="#9c5a34" roughness={1} />
+      </mesh>
+      {/* hipped tile roof, well over the walls to keep the monsoon off */}
+      <mesh position={[0, 3.35, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+        <coneGeometry args={[4.4, 1.7, 4]} />
+        <meshStandardMaterial color={PAINT.tile} roughness={0.95} flatShading />
+      </mesh>
+      <mesh position={[0, 2.66, 0]} rotation={[0, Math.PI / 4, 0]}>
+        <coneGeometry args={[4.6, 0.28, 4]} />
+        <meshStandardMaterial
+          color={PAINT.tileDark}
+          roughness={0.95}
+          flatShading
+        />
+      </mesh>
+      {/* door and a shuttered window on the field side */}
+      <mesh position={[-1.1, 0.95, 2.12]}>
+        <planeGeometry args={[0.9, 1.9]} />
+        <meshStandardMaterial color="#4a3524" roughness={0.9} />
+      </mesh>
+      <mesh position={[1.2, 1.6, 2.12]}>
+        <planeGeometry args={[0.8, 0.8]} />
+        <meshStandardMaterial color="#2f5f7a" roughness={0.8} />
+      </mesh>
+    </group>
+  )
+}
+
 /* ------------------------------------------------------------------ *
  * The fields
  * ------------------------------------------------------------------ */
@@ -306,21 +392,27 @@ function Side({
   far,
   seed,
   tint,
+  busy = true,
 }: {
   moving: boolean
   near: number
   far: number
   seed: number
   tint: string
+  /** Full working lines out in the plots, or the thinner scatter you get
+   *  on the flank you only ever see over someone's shoulder. */
+  busy?: boolean
 }) {
   const dir = Math.sign(far - near)
   const depth = Math.abs(far - near)
   /* Three bands of plots: the one you look straight down into, then two
      receding into the haze. */
   const bands = [
-    { z: near + dir * depth * 0.09, d: depth * 0.16, color: PAINT.paddy },
-    { z: near + dir * depth * 0.3, d: depth * 0.24, color: PAINT.paddyDeep },
-    { z: near + dir * depth * 0.62, d: depth * 0.36, color: "#8fae44" },
+    /* the near plots are the ones being transplanted — thin, bright, half
+       water still showing between the rows */
+    { z: near + dir * depth * 0.09, d: depth * 0.16, color: PAINT.paddyYoung },
+    { z: near + dir * depth * 0.3, d: depth * 0.24, color: PAINT.paddy },
+    { z: near + dir * depth * 0.62, d: depth * 0.36, color: PAINT.paddyDeep },
   ]
 
   return (
@@ -388,17 +480,46 @@ function Side({
               <Egret scale={0.9 + r * 0.4} />
             ) : (
               <group>
-                <Planter
-                  shirt={["#c9424f", "#2f5f9c", "#d98b2b"][i % 3]}
-                  flip={r > 0.5 ? 1 : -1}
+                <PlantingLine
+                  seed={seed + i * 17}
+                  count={busy ? (i % 2 ? 3 : 2) : 2}
                 />
-                <group position={[1.3 + r, 0, 0.9]}>
-                  <Planter shirt="#7a3d84" flip={r > 0.5 ? 1 : -1} />
-                </group>
+                {/* someone else's line, further out in the same plot */}
+                {busy && (
+                  <group position={[2.2 + r * 1.4, 0, dir * (2.6 + r)]}>
+                    <PlantingLine seed={seed + i * 29 + 3} count={2} />
+                  </group>
+                )}
               </group>
             )}
           </group>
         )}
+      />
+      {/* the bund path: whoever is walking back with the doko */}
+      <ScrollRow
+        moving={moving}
+        z={near + dir * depth * 0.2}
+        count={busy ? 5 : 3}
+        spacing={busy ? 38 : 60}
+        seed={seed + 73}
+        render={(i, r) =>
+          i % 2 === 0 ? (
+            <group position={[0, 0.18, 0]}>
+              <Villager dress={DRESS[0]} lean={0.22} flip={-1}>
+                <Doko />
+              </Villager>
+            </group>
+          ) : (
+            <group position={[0, 0.18, 0]}>
+              <Villager dress={DRESS[1 + Math.floor(r * 3)]} flip={1} />
+              {busy && (
+                <group position={[0.9 + r, 0, 0.5]}>
+                  <Villager dress={DRESS[r > 0.5 ? 3 : 2]} flip={1} />
+                </group>
+              )}
+            </group>
+          )
+        }
       />
       <ScrollRow
         moving={moving}
@@ -416,6 +537,7 @@ function Side({
           )
         }
       />
+      {/* the village the plots run up to: tiled roofs under the palms */}
       <ScrollRow
         moving={moving}
         z={near + dir * depth * 0.66}
@@ -423,10 +545,33 @@ function Side({
         spacing={52}
         seed={seed + 131}
         render={(i, r) =>
-          i % 2 === 0 ? (
-            <FieldHut scale={0.9 + r * 0.4} />
+          i % 3 === 0 ? (
+            <group>
+              <VillageHouse scale={0.85 + r * 0.3} seed={seed + i} />
+              <group position={[6 + r * 3, 0, dir * (3 + r * 4)]}>
+                <VillageHouse scale={0.7 + r * 0.3} seed={seed + i * 7} />
+              </group>
+              <group position={[-5 - r * 2, 0, dir * 2]}>
+                <CoconutPalm scale={0.9 + r * 0.3} seed={seed + i * 3} />
+              </group>
+            </group>
+          ) : i % 3 === 1 ? (
+            <group>
+              <CoconutPalm scale={0.85 + r * 0.4} seed={seed + i} />
+              <group position={[3.5 + r * 2, 0, dir * (1.5 + r * 3)]}>
+                <CoconutPalm scale={0.75 + r * 0.4} seed={seed + i * 11} />
+              </group>
+              <group position={[-3, 0, dir * 1.5]}>
+                <BananaClump scale={1.0 + r * 0.5} />
+              </group>
+            </group>
           ) : (
-            <BananaClump scale={1.0 + r * 0.5} />
+            <group>
+              <FieldHut scale={0.9 + r * 0.4} />
+              <group position={[4 + r * 2, 0, dir * 2]}>
+                <BananaClump scale={1.0 + r * 0.4} />
+              </group>
+            </group>
           )
         }
       />
@@ -442,14 +587,15 @@ export function PaddyField({ moving }: { moving: boolean }) {
         near={FIELD.valley.near}
         far={FIELD.valley.far}
         seed={3}
-        tint="#b3cbbd"
+        tint="#8fb2bd"
       />
       <Side
         moving={moving}
         near={FIELD.hill.near}
         far={FIELD.hill.far}
         seed={41}
-        tint="#a2bcb0"
+        tint="#84a5b2"
+        busy={false}
       />
     </group>
   )

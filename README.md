@@ -10,8 +10,8 @@ pnpm dev
 
 ## Routes
 
-| Route     | What it is                                                        |
-| --------- | ----------------------------------------------------------------- |
+| Route     | What it is                                                         |
+| --------- | ------------------------------------------------------------------ |
 | `/`       | The live scene: orbit the bus, stop/start the drive, play the song |
 | `/stills` | Rendered views of the bus, from `public/renders`                   |
 
@@ -21,11 +21,22 @@ pnpm dev
 no textures, no external assets, so it loads instantly and works offline. The
 Devanagari lettering on the bus (name, route board, number plate, and the
 `फेरि भेटौंला` on the rear panel) is drawn to a `<canvas>` at runtime and used
-as a texture, so it needs no font files either.
+as a texture, so it needs no font files either. So are the sky, the cumulus
+and the falling water.
+
+The rest of the scene splits by what it is rather than where it sits:
+
+| File                             | What's in it                                                   |
+| -------------------------------- | -------------------------------------------------------------- |
+| `components/bus/folk.tsx`        | The people — planting, walking a bund, riding on the roof      |
+| `components/bus/paddy-field.tsx` | The flooded plots, the village, the palms                      |
+| `components/bus/hillside.tsx`    | The rock cut, its waterfall, the gorge wall, the river         |
+| `components/bus/paint.tsx`       | Palette (including what everyone wears), dimensions, lettering |
 
 Query params on `/`:
 
-- `?cam=hero|side|front|rear|high` — start from a fixed camera angle
+- `?cam=hero|side|front|rear|high|paddy|cut` — start from a fixed camera angle
+  (`paddy` looks out at the transplanting, `cut` at the hillside and its fall)
 - `?bare=1` — hide the overlay UI, for clean captures
 
 The stills in `public/renders` were captured from those URLs at 2400×1500.

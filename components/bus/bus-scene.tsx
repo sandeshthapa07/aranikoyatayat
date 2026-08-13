@@ -5,7 +5,6 @@ import {
   ContactShadows,
   OrbitControls,
   RoundedBox,
-  Sky,
   Sparkles,
 } from "@react-three/drei"
 import { Canvas, useFrame } from "@react-three/fiber"
@@ -13,7 +12,10 @@ import * as THREE from "three"
 
 import { BusInterior, CABIN_VIEWS } from "@/components/bus/bus-interior"
 import type { DeckControls } from "@/components/bus/cassette-deck"
+import { SeatedVillager } from "@/components/bus/folk"
+import { GorgeWall, Parapet, River, RockCut } from "@/components/bus/hillside"
 import {
+  DRESS,
   L,
   PAINT,
   PANES,
@@ -23,7 +25,7 @@ import {
   useWearTexture,
   W,
 } from "@/components/bus/paint"
-import { PaddyField } from "@/components/bus/paddy-field"
+import { CoconutPalm, PaddyField } from "@/components/bus/paddy-field"
 import { ScrollRow } from "@/components/bus/scroll-row"
 
 /* ------------------------------------------------------------------ *
@@ -252,6 +254,68 @@ function RoofLoad() {
           <meshStandardMaterial color="#6f5a38" roughness={1} />
         </mesh>
       ))}
+
+      <RoofRiders />
+    </group>
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * Who is riding on the roof
+ *
+ * Once the seats are gone the conductor waves you up the back ladder
+ * and you ride with the load: down both edges facing out, knees up,
+ * and a doko wedged in wherever it fits.
+ * ------------------------------------------------------------------ */
+
+/** x along the bus, z which edge, and how far each one is slumped. */
+const RIDERS = [
+  { x: -3.5, z: 1.14, hunch: 0.12, dress: 0, doko: false },
+  { x: -2.0, z: 1.16, hunch: 0.2, dress: 1, doko: true },
+  { x: 0.9, z: 1.12, hunch: 0.06, dress: 2, doko: false },
+  { x: 2.3, z: 1.15, hunch: 0.16, dress: 3, doko: false },
+  { x: 3.9, z: 1.1, hunch: 0.1, dress: 0, doko: false },
+  { x: -3.9, z: -1.13, hunch: 0.18, dress: 2, doko: true },
+  { x: -1.2, z: -1.15, hunch: 0.08, dress: 3, doko: false },
+  { x: 1.6, z: -1.12, hunch: 0.14, dress: 0, doko: false },
+  { x: 3.4, z: -1.16, hunch: 0.2, dress: 1, doko: false },
+  /* and the ones who climbed up last, sat on the load itself */
+  { x: -0.4, z: 0.1, hunch: 0.24, dress: 1, doko: false, on: 0.62 },
+  { x: 2.9, z: -0.15, hunch: 0.12, dress: 2, doko: false, on: 0.5 },
+]
+
+function RoofRiders() {
+  return (
+    /* feet on the slats, which sit a touch proud of the rack frame */
+    <group position={[0, 0.07, 0]}>
+      {RIDERS.map((r, i) => (
+        <group
+          key={i}
+          position={[r.x, r.on ?? 0, r.z]}
+          /* facing out over whichever flank they climbed up */
+          rotation={[0, r.z > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}
+          scale={1.12}
+        >
+          <SeatedVillager dress={DRESS[r.dress]} hunch={r.hunch} />
+          {r.doko && (
+            <group position={[-0.42, 0.16, 0.1]} rotation={[0, 0.4, 0]}>
+              <mesh castShadow>
+                <cylinderGeometry args={[0.24, 0.15, 0.44, 10, 1, true]} />
+                <meshStandardMaterial
+                  color="#b58343"
+                  roughness={1}
+                  flatShading
+                  side={THREE.DoubleSide}
+                />
+              </mesh>
+              <mesh position={[0, 0.23, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                <torusGeometry args={[0.24, 0.02, 6, 12]} />
+                <meshStandardMaterial color="#9a6c31" roughness={1} />
+              </mesh>
+            </group>
+          )}
+        </group>
+      ))}
     </group>
   )
 }
@@ -276,29 +340,48 @@ function useValleyEnvironment() {
     const c = canvas.getContext("2d")!
 
     const sky = c.createLinearGradient(0, 0, 0, h / 2)
-    sky.addColorStop(0, "#6f9ed0")
-    sky.addColorStop(0.72, "#cfd8dc")
-    sky.addColorStop(1, "#f6dcb0")
+    sky.addColorStop(0, "#3f86c9")
+    sky.addColorStop(0.7, "#a9cbe4")
+    sky.addColorStop(1, "#e2eef2")
     c.fillStyle = sky
     c.fillRect(0, 0, w, h / 2)
 
     const ground = c.createLinearGradient(0, h / 2, 0, h)
-    ground.addColorStop(0, "#c9a877")
-    ground.addColorStop(0.35, "#8a7a56")
-    ground.addColorStop(1, "#4a4030")
+    ground.addColorStop(0, "#8fb861")
+    ground.addColorStop(0.35, "#5e8a3c")
+    ground.addColorStop(1, "#3c5a2c")
     c.fillStyle = ground
     c.fillRect(0, h / 2, w, h / 2)
 
-    // the low sun, off the near flank
-    const sun = c.createRadialGradient(w * 0.17, h * 0.34, 2, w * 0.17, h * 0.34, 62)
-    sun.addColorStop(0, "rgba(255,246,214,1)")
-    sun.addColorStop(0.25, "rgba(255,214,150,0.55)")
-    sun.addColorStop(1, "rgba(255,200,140,0)")
+    // the sun, high and hard the way it is at midday
+    const sun = c.createRadialGradient(
+      w * 0.3,
+      h * 0.13,
+      2,
+      w * 0.3,
+      h * 0.13,
+      70
+    )
+    sun.addColorStop(0, "rgba(255,253,246,1)")
+    sun.addColorStop(0.25, "rgba(246,248,255,0.5)")
+    sun.addColorStop(1, "rgba(230,242,255,0)")
     c.fillStyle = sun
     c.fillRect(0, 0, w, h)
 
+    // fair-weather cumulus, sitting in a band above the ridges
+    for (let i = 0; i < 22; i++) {
+      const x = rand(i * 6.1 + 3) * w
+      const y = h * 0.1 + rand(i * 2.7) * h * 0.2
+      const r = 10 + rand(i * 9.4) * 22
+      const puff = c.createRadialGradient(x, y, 0, x, y, r)
+      puff.addColorStop(0, "rgba(255,255,255,0.95)")
+      puff.addColorStop(1, "rgba(255,255,255,0)")
+      c.fillStyle = puff
+      c.fillRect(x - r, y - r, r * 2, r * 2)
+    }
+
     // the hills, roughly where the scene puts them
-    c.fillStyle = "rgba(120,120,96,0.5)"
+    c.fillStyle = "rgba(96,124,140,0.55)"
     for (let i = 0; i < 26; i++) {
       const x = (i / 26) * w
       const peak = h / 2 - 8 - rand(i * 4.3) * 26
@@ -422,7 +505,6 @@ function Bus({ moving, deck }: { moving: boolean; deck: DeckControls }) {
         />
       </RoundedBox>
 
-
       {/* ---------- roof ---------- */}
       <RoundedBox
         args={[L - 0.12, 0.32, W + 0.05]}
@@ -448,120 +530,119 @@ function Bus({ moving, deck }: { moving: boolean; deck: DeckControls }) {
           it: the wall you are about to pass through stops being in
           the way, and you end up in the cabin. */}
       <Cutaway>
-      {/* ---------- main body ----------
+        {/* ---------- main body ----------
           Double-sided, so from a seat inside you're looking at painted
           tin rather than straight out through the wall. */}
-      <RoundedBox
-        args={[L, 1.85, W]}
-        radius={0.22}
-        smoothness={4}
-        position={[0, 2.55, 0]}
-        castShadow
-        receiveShadow
-      >
-        <meshStandardMaterial
-          color={PAINT.teal}
-          metalness={0.45}
-          roughness={0.62}
-          roughnessMap={wear}
-          envMapIntensity={0.85}
-          side={THREE.DoubleSide}
-        />
-      </RoundedBox>
+        <RoundedBox
+          args={[L, 1.85, W]}
+          radius={0.22}
+          smoothness={4}
+          position={[0, 2.55, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial
+            color={PAINT.teal}
+            metalness={0.45}
+            roughness={0.62}
+            roughnessMap={wear}
+            envMapIntensity={0.85}
+            side={THREE.DoubleSide}
+          />
+        </RoundedBox>
 
-      {/* ---------- livery ---------- */}
-      <Stripe y={1.98} h={0.5} color={PAINT.cream} />
-      <Stripe y={2.28} h={0.08} color={PAINT.red} />
-      <Stripe y={2.36} h={0.05} color={PAINT.saffron} />
-      <Stripe y={1.72} h={0.1} color={PAINT.green} />
-      <Stripe y={1.63} h={0.05} color={PAINT.saffron} />
-      <Stripe y={2.52} h={0.06} color={PAINT.chrome} metal={0.95} />
-      <Stripe y={3.36} h={0.07} color={PAINT.chrome} metal={0.95} />
+        {/* ---------- livery ---------- */}
+        <Stripe y={1.98} h={0.5} color={PAINT.cream} />
+        <Stripe y={2.28} h={0.08} color={PAINT.red} />
+        <Stripe y={2.36} h={0.05} color={PAINT.saffron} />
+        <Stripe y={1.72} h={0.1} color={PAINT.green} />
+        <Stripe y={1.63} h={0.05} color={PAINT.saffron} />
+        <Stripe y={2.52} h={0.06} color={PAINT.chrome} metal={0.95} />
+        <Stripe y={3.36} h={0.07} color={PAINT.chrome} metal={0.95} />
 
-      {/* painted company name along both flanks */}
-      {[1, -1].map((s) => (
-        <TextPanel
-          key={s}
-          text="अरनिको यातायात"
-          size={[4.4, 0.42]}
-          fg={PAINT.red}
-          bg={PAINT.cream}
-          position={[-1.25, 1.98, s * (SIDE + 0.004)]}
-          rotation={[0, s > 0 ? 0 : Math.PI, 0]}
-        />
-      ))}
+        {/* painted company name along both flanks */}
+        {[1, -1].map((s) => (
+          <TextPanel
+            key={s}
+            text="अरनिको यातायात"
+            size={[4.4, 0.42]}
+            fg={PAINT.red}
+            bg={PAINT.cream}
+            position={[-1.25, 1.98, s * (SIDE + 0.004)]}
+            rotation={[0, s > 0 ? 0 : Math.PI, 0]}
+          />
+        ))}
 
-      {/* little painted flourishes between the stripes */}
-      {[1, -1].map((s) =>
-        Array.from({ length: 5 }, (_, i) => (
-          <mesh
-            key={`${s}-${i}`}
-            position={[2.2 - i * 0.3, 1.98, s * (SIDE + 0.006)]}
-            rotation={[0, s > 0 ? 0 : Math.PI, Math.PI / 4]}
-          >
-            <planeGeometry args={[0.16, 0.16]} />
+        {/* little painted flourishes between the stripes */}
+        {[1, -1].map((s) =>
+          Array.from({ length: 5 }, (_, i) => (
+            <mesh
+              key={`${s}-${i}`}
+              position={[2.2 - i * 0.3, 1.98, s * (SIDE + 0.006)]}
+              rotation={[0, s > 0 ? 0 : Math.PI, Math.PI / 4]}
+            >
+              <planeGeometry args={[0.16, 0.16]} />
+              <meshStandardMaterial
+                color={i % 2 ? PAINT.pink : PAINT.blue}
+                side={THREE.DoubleSide}
+                roughness={0.4}
+              />
+            </mesh>
+          ))
+        )}
+
+        {/* Folding door on the kerb side — Nepal drives on the left, so the door
+          is the +Z flank. Each layer steps outward or the frame hides the door. */}
+        <group position={[3.0, 0, W / 2 + 0.01]}>
+          <mesh position={[0, 2.05, 0]}>
+            <planeGeometry args={[1.14, 2.16]} />
             <meshStandardMaterial
-              color={i % 2 ? PAINT.pink : PAINT.blue}
+              color="#09565a"
               side={THREE.DoubleSide}
-              roughness={0.4}
+              roughness={0.5}
+              metalness={0.3}
             />
           </mesh>
-        ))
-      )}
-
-
-      {/* Folding door on the kerb side — Nepal drives on the left, so the door
-          is the +Z flank. Each layer steps outward or the frame hides the door. */}
-      <group position={[3.0, 0, W / 2 + 0.01]}>
-        <mesh position={[0, 2.05, 0]}>
-          <planeGeometry args={[1.14, 2.16]} />
-          <meshStandardMaterial
-            color="#09565a"
-            side={THREE.DoubleSide}
-            roughness={0.5}
-            metalness={0.3}
-          />
-        </mesh>
-        <mesh position={[0, 1.52, 0.012]}>
-          <planeGeometry args={[1.0, 0.98]} />
-          <meshStandardMaterial
-            color={PAINT.deepTeal}
-            side={THREE.DoubleSide}
-            roughness={0.4}
-            metalness={0.3}
-          />
-        </mesh>
-        <mesh position={[0, 2.56, 0.012]}>
-          <planeGeometry args={[1.0, 1.0]} />
-          <meshStandardMaterial
-            color={PAINT.glass}
-            side={THREE.DoubleSide}
-            metalness={0.55}
-            roughness={0.12}
-            transparent
-            opacity={0.6}
-          />
-        </mesh>
-        {/* centre split of the folding leaves */}
-        <mesh position={[0, 2.05, 0.022]}>
-          <planeGeometry args={[0.04, 2.1]} />
-          <meshStandardMaterial
-            color={PAINT.chrome}
-            side={THREE.DoubleSide}
-            metalness={0.9}
-            roughness={0.3}
-          />
-        </mesh>
-        {/* grab rail */}
-        <mesh position={[-0.62, 2.05, 0.06]}>
-          <cylinderGeometry args={[0.03, 0.03, 1.95, 8]} />
-          <meshStandardMaterial
-            color={PAINT.chrome}
-            metalness={0.9}
-            roughness={0.25}
-          />
-        </mesh>
-      </group>
+          <mesh position={[0, 1.52, 0.012]}>
+            <planeGeometry args={[1.0, 0.98]} />
+            <meshStandardMaterial
+              color={PAINT.deepTeal}
+              side={THREE.DoubleSide}
+              roughness={0.4}
+              metalness={0.3}
+            />
+          </mesh>
+          <mesh position={[0, 2.56, 0.012]}>
+            <planeGeometry args={[1.0, 1.0]} />
+            <meshStandardMaterial
+              color={PAINT.glass}
+              side={THREE.DoubleSide}
+              metalness={0.55}
+              roughness={0.12}
+              transparent
+              opacity={0.6}
+            />
+          </mesh>
+          {/* centre split of the folding leaves */}
+          <mesh position={[0, 2.05, 0.022]}>
+            <planeGeometry args={[0.04, 2.1]} />
+            <meshStandardMaterial
+              color={PAINT.chrome}
+              side={THREE.DoubleSide}
+              metalness={0.9}
+              roughness={0.3}
+            />
+          </mesh>
+          {/* grab rail */}
+          <mesh position={[-0.62, 2.05, 0.06]}>
+            <cylinderGeometry args={[0.03, 0.03, 1.95, 8]} />
+            <meshStandardMaterial
+              color={PAINT.chrome}
+              metalness={0.9}
+              roughness={0.25}
+            />
+          </mesh>
+        </group>
       </Cutaway>
 
       {/* ---------- glazing ----------
@@ -619,7 +700,6 @@ function Bus({ moving, deck }: { moving: boolean; deck: DeckControls }) {
           />
         </mesh>
       ))}
-
 
       {/* ---------- front ---------- */}
       <group>
@@ -949,22 +1029,38 @@ function Bus({ moving, deck }: { moving: boolean; deck: DeckControls }) {
  * The road through the fields
  * ------------------------------------------------------------------ */
 
-function PineTree({ scale = 1 }: { scale?: number }) {
+/** A broadleaf — mango, pipal, whatever the village planted. Round and
+ *  heavy, which is the only kind of tree standing over this valley. */
+function BroadTree({ scale = 1, seed = 0 }: { scale?: number; seed?: number }) {
   return (
-    <group scale={scale}>
-      <mesh position={[0, 0.8, 0]} castShadow>
-        <cylinderGeometry args={[0.13, 0.19, 1.6, 8]} />
-        <meshStandardMaterial color="#5a4028" roughness={0.9} />
+    <group scale={scale} rotation={[0, rand(seed) * 6.28, 0]}>
+      <mesh position={[0, 1.3, 0]} castShadow>
+        <cylinderGeometry args={[0.22, 0.36, 2.6, 8]} />
+        <meshStandardMaterial color="#6a563a" roughness={1} />
       </mesh>
-      {[0, 1, 2].map((i) => (
-        <mesh key={i} position={[0, 1.7 + i * 0.95, 0]} castShadow>
-          <coneGeometry args={[1.25 - i * 0.3, 1.7, 9]} />
-          <meshStandardMaterial
-            color={i === 0 ? "#245c31" : "#2c7038"}
-            roughness={0.85}
-          />
-        </mesh>
-      ))}
+      {Array.from({ length: 5 }, (_, i) => {
+        const r = rand(seed + i * 4.7)
+        const a = (i / 5) * Math.PI * 2
+        return (
+          <mesh
+            key={i}
+            position={[
+              Math.cos(a) * (0.7 + r * 0.5),
+              3.1 + r * 1.1,
+              Math.sin(a) * (0.7 + r * 0.5),
+            ]}
+            scale={[1, 0.82, 1]}
+            castShadow
+          >
+            <sphereGeometry args={[1.15 + r * 0.5, 9, 7]} />
+            <meshStandardMaterial
+              color={i % 2 ? "#33712f" : "#3d8437"}
+              roughness={1}
+              flatShading
+            />
+          </mesh>
+        )
+      })}
     </group>
   )
 }
@@ -1038,7 +1134,7 @@ function Road({ moving }: { moving: boolean }) {
       {/* the ground the whole valley floor sits on */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[620, 400]} />
-        <meshStandardMaterial color="#6d7f46" roughness={1} />
+        <meshStandardMaterial color="#5f8f3e" roughness={1} />
       </mesh>
       {/* dirt shoulder */}
       <mesh
@@ -1094,7 +1190,7 @@ function Hills() {
           z: -78 - r2 * 70,
           s: 14 + r * 22,
           h: 10 + r2 * 20,
-          c: r > 0.5 ? "#4d6b3c" : "#3f5c39",
+          c: r > 0.5 ? "#4f7f3b" : "#406c37",
         }
       }),
     []
@@ -1121,10 +1217,10 @@ function Hills() {
         const r2 = rand(i * 8.2 + 17)
         return {
           x: -280 + i * 34 + (r - 0.5) * 18,
-          z: 96 + r2 * 90,
+          z: 134 + r2 * 80,
           s: 16 + r * 26,
           h: 12 + r2 * 26,
-          c: r > 0.55 ? "#516d3e" : "#44603a",
+          c: r > 0.55 ? "#54803f" : "#456f3c",
         }
       }),
     []
@@ -1145,7 +1241,7 @@ function Hills() {
         <group key={i} position={[-20, 0, -38 - i * 4.6]}>
           <mesh position={[0, (i + 1) * 0.42, 0]} receiveShadow>
             <boxGeometry args={[220, (i + 1) * 0.84, 4.6]} />
-            <meshStandardMaterial color="#8a6f45" roughness={1} />
+            <meshStandardMaterial color="#7b8149" roughness={1} />
           </mesh>
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}
@@ -1160,6 +1256,10 @@ function Hills() {
           </mesh>
         </group>
       ))}
+      {/* the river the road spends the whole day above */}
+      <River z={102} />
+      {/* the far wall of the valley, too steep for anything but forest */}
+      <GorgeWall z={-62} />
       {/* hills across the valley, so no camera angle looks out at nothing */}
       {across.map((h, i) => (
         <mesh key={i} position={[h.x, -2, h.z]}>
@@ -1167,13 +1267,13 @@ function Hills() {
           <meshStandardMaterial color={h.c} roughness={1} flatShading />
         </mesh>
       ))}
-      {/* himal on the horizon */}
+      {/* the ridges on the horizon, hazed blue by everything between */}
       {peaks.map((p, i) => (
         <group key={i} position={[p.x, -6, p.z]}>
           <mesh>
             <coneGeometry args={[p.s, p.h, 6]} />
             <meshStandardMaterial
-              color="#3d4a70"
+              color="#5d7695"
               roughness={0.95}
               flatShading
             />
@@ -1208,6 +1308,26 @@ function Roadside({ moving }: { moving: boolean }) {
           r > 0.62 ? <Milestone scale={1.1} /> : <Bush scale={0.7 + r} />
         }
       />
+      {/* the whitewashed blocks along the drop side, all the barrier
+          this road has ever had */}
+      <ScrollRow
+        moving={moving}
+        z={6.2}
+        count={12}
+        spacing={15}
+        seed={29}
+        render={(_i, r) => <Parapet seed={r * 100} />}
+      />
+      {/* where the hillside comes down to the road: rock, and a fall
+          straight over the cut and across the tarmac */}
+      <ScrollRow
+        moving={moving}
+        z={-16}
+        count={4}
+        spacing={95}
+        seed={13}
+        render={(_i, r) => <RockCut seed={r * 90} scale={0.9 + r * 0.4} />}
+      />
       {/* power poles marching along the far shoulder */}
       <ScrollRow
         moving={moving}
@@ -1224,17 +1344,28 @@ function Roadside({ moving }: { moving: boolean }) {
         spacing={19}
         seed={17}
         render={(_i, r) =>
-          r > 0.8 ? <Teahouse scale={0.85 + r * 0.25} /> : <Bush scale={0.8 + r} />
+          r > 0.8 ? (
+            <Teahouse scale={0.85 + r * 0.25} />
+          ) : (
+            <Bush scale={0.8 + r} />
+          )
         }
       />
-      {/* a treeline where the fields give out */}
+      {/* a treeline where the fields give out — palms over broadleaf, the
+          way it stands at the edge of every village down here */}
       <ScrollRow
         moving={moving}
         z={-33}
         count={12}
         spacing={17}
         seed={9}
-        render={(_i, r) => <PineTree scale={1.1 + r} />}
+        render={(i, r) =>
+          i % 3 === 0 ? (
+            <CoconutPalm scale={0.9 + r * 0.4} seed={i * 5 + 1} />
+          ) : (
+            <BroadTree scale={0.9 + r * 0.7} seed={i * 3} />
+          )
+        }
       />
       <ScrollRow
         moving={moving}
@@ -1242,8 +1373,145 @@ function Roadside({ moving }: { moving: boolean }) {
         count={10}
         spacing={26}
         seed={23}
-        render={(_i, r) => <PineTree scale={1.6 + r * 0.8} />}
+        render={(i, r) =>
+          i % 2 === 0 ? (
+            <CoconutPalm scale={1.1 + r * 0.5} seed={i * 7 + 4} />
+          ) : (
+            <BroadTree scale={1.3 + r * 0.7} seed={i * 9} />
+          )
+        }
       />
+    </group>
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * The sky
+ *
+ * A painted dome rather than a physical sky model: the physical one
+ * goes white anywhere near the horizon, which is exactly the band every
+ * camera in here looks through, and the day this is set on is the deep
+ * blue one you get between monsoon showers.
+ * ------------------------------------------------------------------ */
+
+function SkyDome() {
+  const tex = useMemo(() => {
+    const canvas = document.createElement("canvas")
+    canvas.width = 4
+    canvas.height = 256
+    const c = canvas.getContext("2d")!
+    const g = c.createLinearGradient(0, 0, 0, 256)
+    g.addColorStop(0, "#1f6dc0") // zenith
+    g.addColorStop(0.34, "#4e97d6")
+    g.addColorStop(0.62, "#9cc8e4")
+    g.addColorStop(0.82, "#cfe2ec") // the haze the ridges stand in
+    g.addColorStop(1, "#dfe9ea")
+    c.fillStyle = g
+    c.fillRect(0, 0, 4, 256)
+    const t = new THREE.CanvasTexture(canvas)
+    t.colorSpace = THREE.SRGBColorSpace
+    return t
+  }, [])
+  useEffect(() => () => tex.dispose(), [tex])
+
+  return (
+    <mesh renderOrder={-1}>
+      <sphereGeometry args={[900, 24, 16]} />
+      <meshBasicMaterial
+        map={tex}
+        side={THREE.BackSide}
+        depthWrite={false}
+        toneMapped={false}
+        fog={false}
+      />
+    </mesh>
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * Cumulus
+ *
+ * The fair-weather cloud that stands over the valley all through the
+ * planting season. Drawn to a canvas and hung on sprites rather than
+ * pulled off a texture CDN, so the scene still needs nothing.
+ * ------------------------------------------------------------------ */
+
+function useCloudTexture() {
+  const tex = useMemo(() => {
+    const s = 256
+    const canvas = document.createElement("canvas")
+    canvas.width = s
+    canvas.height = s
+    const c = canvas.getContext("2d")!
+
+    // puffs heaped along an arc, flat-ish along the bottom like the real thing
+    for (let i = 0; i < 11; i++) {
+      const t = i / 10
+      const x = s * (0.12 + t * 0.76)
+      const lift = Math.sin(t * Math.PI) ** 0.7
+      const r = s * (0.09 + lift * 0.13) * (0.75 + rand(i * 3.7) * 0.5)
+      const y = s * (0.66 - lift * 0.2) + (rand(i * 8.3) - 0.5) * s * 0.05
+      const g = c.createRadialGradient(x, y, r * 0.15, x, y, r)
+      g.addColorStop(0, "rgba(255,255,255,0.98)")
+      g.addColorStop(0.55, "rgba(252,253,255,0.8)")
+      g.addColorStop(1, "rgba(248,251,255,0)")
+      c.fillStyle = g
+      c.fillRect(x - r, y - r, r * 2, r * 2)
+    }
+    // the flat grey underside every cumulus carries
+    for (let i = 0; i < 6; i++) {
+      const x = s * (0.2 + (i / 5) * 0.6)
+      const r = s * 0.11
+      const g = c.createRadialGradient(x, s * 0.7, 0, x, s * 0.7, r)
+      g.addColorStop(0, "rgba(196,212,228,0.4)")
+      g.addColorStop(1, "rgba(196,212,228,0)")
+      c.fillStyle = g
+      c.fillRect(x - r, s * 0.7 - r, r * 2, r * 2)
+    }
+
+    const t = new THREE.CanvasTexture(canvas)
+    t.colorSpace = THREE.SRGBColorSpace
+    return t
+  }, [])
+  useEffect(() => () => tex.dispose(), [tex])
+  return tex
+}
+
+function Cumulus() {
+  const tex = useCloudTexture()
+  const clouds = useMemo(
+    () =>
+      Array.from({ length: 16 }, (_, i) => {
+        const r = rand(i * 6.7)
+        const r2 = rand(i * 3.1 + 11)
+        const w = 70 + r * 110
+        return {
+          pos: [
+            -300 + i * 40 + (r - 0.5) * 30,
+            62 + r2 * 46,
+            -220 + r2 * 400,
+          ] as [number, number, number],
+          scale: [w, w * (0.42 + r2 * 0.2), 1] as [number, number, number],
+          opacity: 0.7 + r2 * 0.28,
+        }
+      }),
+    []
+  )
+  return (
+    <group>
+      {clouds.map((c, i) => (
+        <sprite key={i} position={c.pos} scale={c.scale}>
+          {/* out of the fog: cloud that far off would otherwise dissolve
+              into the haze the ridges sit in */}
+          <spriteMaterial
+            map={tex}
+            transparent
+            opacity={c.opacity}
+            depthWrite={false}
+            fog={false}
+          />
+        </sprite>
+      ))}
     </group>
   )
 }
@@ -1454,25 +1722,21 @@ function Stage({
     <>
       <ReadySignal />
       <ValleyEnvironment />
-      <color attach="background" args={["#f2d4a6"]} />
-      <fog attach="fog" args={["#efc491", 65, 480]} />
+      <color attach="background" args={["#bcd9ea"]} />
+      {/* clear planting-season air: the ridges haze out, nothing nearer does */}
+      <fog attach="fog" args={["#c3dbe8", 140, 620]} />
 
-      <Sky
-        distance={450000}
-        sunPosition={[80, 15, 30]}
-        turbidity={9}
-        rayleigh={2.6}
-        mieCoefficient={0.02}
-        mieDirectionalG={0.92}
-      />
+      <SkyDome />
+      <Cumulus />
 
-      <hemisphereLight args={["#ffdfae", "#55603a", 1.0]} />
-      <ambientLight intensity={0.45} color="#ffe8c6" />
-      {/* low sun on the camera side, so the painted flank catches the light */}
+      <hemisphereLight args={["#cfe7ff", "#5f7a3a", 1.0]} />
+      <ambientLight intensity={0.42} color="#e8f2ff" />
+      {/* sun high and slightly off the near flank, so the painted side is lit
+          and the bus keeps a short hard shadow under it */}
       <directionalLight
-        position={[30, 17, 28]}
-        intensity={2.8}
-        color="#ffd8a6"
+        position={[26, 42, 24]}
+        intensity={3.0}
+        color="#fff6e4"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-24}
@@ -1504,15 +1768,15 @@ function Stage({
         color="#3a2a14"
       />
 
-      {/* late-afternoon dust in the light */}
+      {/* what the wheels lift off the shoulder, thin in the midday light */}
       <Sparkles
-        count={110}
-        scale={[26, 9, 16]}
-        position={[0, 3.5, 0]}
-        size={2.6}
+        count={80}
+        scale={[26, 7, 14]}
+        position={[0, 2.6, 0]}
+        size={2.2}
         speed={0.3}
-        opacity={0.5}
-        color="#ffeec2"
+        opacity={0.28}
+        color="#f6f2e2"
       />
 
       {/* The rig owns the target and the limits — handing OrbitControls
@@ -1548,6 +1812,12 @@ export const CAM_PRESETS: Record<string, CamPreset> = {
   front: { pos: [16.5, 4.4, 5.5], target: [0, 2.2, 0] },
   rear: { pos: [-15, 5, -12], target: [0, 2.2, 0] },
   high: { pos: [11, 13.5, 13], target: [0, 2.2, 0] },
+  /* Along the plots rather than straight across them: the working lines
+     are spread out down the field, so a diagonal catches several. */
+  paddy: { pos: [9, 3.6, 4], target: [-26, 1.2, 20], fov: 46 },
+  /* Down the road rather than across it: the cuts come every hundred
+     metres or so, and looking along the hill side always has one. */
+  cut: { pos: [24, 9, 16], target: [-34, 4, -14], fov: 46 },
   cabin: { ...CABIN_VIEWS.cabin, inside: true, fov: 46 },
   deck: { ...CABIN_VIEWS.deck, inside: true, fov: 34 },
   aisle: { ...CABIN_VIEWS.aisle, inside: true, fov: 52 },

@@ -32,7 +32,17 @@ const STILLS = [
   {
     file: "high",
     title: "माथिबाट · from above",
-    note: "Sacks, tin trunks and the spare tyre.",
+    note: "Sacks, tin trunks, the spare tyre, and everyone riding on top.",
+  },
+  {
+    file: "paddy",
+    title: "रोपाइँ · out in the plots",
+    note: "Transplanting, and the walk back under a doko.",
+  },
+  {
+    file: "cut",
+    title: "पहिरो छेउ · the hill side",
+    note: "The hill flank: rock cuts, the falls coming over them, terraces above.",
   },
 ]
 
